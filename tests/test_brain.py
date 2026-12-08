@@ -11,14 +11,26 @@ class RuleBasedReasonerTests(unittest.TestCase):
         result = self.reasoner.analyze("How should I organize project files?")
         self.assertEqual(result.intent, "question")
         self.assertIn("organize", result.keywords)
+        self.assertEqual(result.rules_fired[0], "question.detected")
 
     def test_instruction_intent(self):
         result = self.reasoner.analyze("Summarize the architecture")
+        self.assertEqual(result.intent, "instruction")
+        self.assertIn("instruction.imperative", result.rules_fired)
+
+    def test_polite_instruction_intent(self):
+        result = self.reasoner.analyze("Please summarize the architecture")
         self.assertEqual(result.intent, "instruction")
 
     def test_statement_intent(self):
         result = self.reasoner.analyze("Brain is a local research project.")
         self.assertEqual(result.intent, "statement")
+        self.assertEqual(result.rules_fired[0], "statement.fallback")
+
+    def test_keyword_extraction_is_stable_and_unique(self):
+        result = self.reasoner.analyze("Review the model, review its tests")
+        self.assertEqual(result.keywords.count("review"), 1)
+        self.assertEqual(result.keywords, ("review", "model", "its", "tests"))
 
     def test_empty_input_rejected(self):
         for value in ("", "   ", None):
