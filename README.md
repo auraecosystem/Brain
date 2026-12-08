@@ -67,7 +67,7 @@ Memory is in-process and is lost when the process exits. Do not store secrets in
 | Heuristic intent analysis | Implemented |
 | Keyword extraction | Implemented |
 | In-process memory | Implemented |
-| Unit tests | Added; execution status recorded in project history |
+| Unit tests | 9 passed locally |
 | Trained neural reasoning | Not implemented |
 | Persistent memory | Not implemented |
 | HTTP/API server | Not implemented |
