@@ -32,25 +32,26 @@ The reasoning engine is replaceable behind a small interface. Future model-based
 
 ## Optional predictive intelligence extension
 
-The repository includes an opt-in R extension under
+The repository includes an opt-in R analytics extension and Python subprocess adapter under
 `integrations/predictive-intelligence/`:
 
 - **Lifespan analysis:** cohort-level Cox proportional-hazards modelling,
-  survival curves, optional covariate-based curves, and proportional-hazards
-  diagnostics.
+  survival curves, optional covariate-based curves, and diagnostics.
 - **Creation forecasting:** annual invention-count forecasting with ARIMA.
-- **Explicit boundary:** this extension does not add R dependencies to the
-  Python core, does not connect automatically to BrainCore, and does not expose
-  a network API.
+- **Python bridge:** explicit JSON-over-stdin/stdout adapter with a fixed R
+  entrypoint, timeout, response-size limit, and no shell execution.
 
-See [the predictive intelligence guide](integrations/predictive-intelligence/README.md)
-for installation, data contracts, usage, and scientific safeguards. Its bundled
-creation dataset is synthetic demonstration data, not observed history.
+The extension is not invoked automatically by `BrainCore.think()`. It does
+not add third-party dependencies to the Python core, expose an HTTP service,
+or persist model objects. R dependencies are opt-in. See the
+[predictive intelligence guide](integrations/predictive-intelligence/README.md)
+for setup, usage, data contracts, and scientific safeguards.
 
 ## Requirements
 
 - Python 3.10 or newer
 - No third-party runtime dependencies for the core
+- Optional BPI bridge: R 4.1+ and the R packages documented in its guide
 
 ## Run tests
 
@@ -84,14 +85,15 @@ Memory is in-process and is lost when the process exits. Do not store secrets in
 | Heuristic intent analysis | Implemented |
 | Keyword extraction | Implemented |
 | In-process memory | Implemented |
-| Unit tests | 9 passed locally |
-| Optional R survival-analysis module | Added; runtime validation pending |
-| Optional R ARIMA forecasting module | Added; runtime validation pending |
+| Original core unit tests | 9 passed locally before this change |
+| Optional R survival-analysis module | Added; R runtime validation pending |
+| Optional R ARIMA forecasting module | Added; R runtime validation pending |
+| Python-to-R bridge adapter | Added; integration validation pending |
+| Bridge protocol unit tests | Added; execution pending |
 | Trained neural reasoning | Not implemented |
 | Persistent memory | Not implemented |
 | HTTP/API server | Not implemented |
 | Adaptive model training | Not implemented |
-| BrainCore-to-BPI runtime bridge | Not implemented |
 
 ## Project boundary
 
