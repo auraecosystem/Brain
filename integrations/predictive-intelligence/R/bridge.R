@@ -8,7 +8,7 @@ suppressPackageStartupMessages({
   }
 })
 
-request <- jsonlite::fromJSON(file("stdin"), simplifyVector = FALSE)
+request <- jsonlite::fromJSON(file("stdin"), simplifyVector = TRUE)
 respond <- function(value) {
   cat(jsonlite::toJSON(value, auto_unbox = TRUE, null = "null",
                        dataframe = "rows", digits = NA))
@@ -19,10 +19,11 @@ tryCatch({
     stop("operation must be a single string")
   }
 
+  script_arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  if (length(script_arg) != 1) stop("Cannot resolve bridge script location")
+  script_path <- sub("^--file=", "", script_arg[[1]])
   module_path <- file.path(
-    dirname(normalizePath(commandArgs(trailingOnly = FALSE)[
-      grep("^--file=", commandArgs(trailingOnly = FALSE))
-    ][1], winslash = "/", mustWork = TRUE)),
+    dirname(normalizePath(script_path, winslash = "/", mustWork = TRUE)),
     "brain_predictive.R"
   )
   source(module_path, local = TRUE)
@@ -64,12 +65,12 @@ tryCatch({
     }
     observations <- as.data.frame(request$observations)
     temporary_csv <- tempfile(fileext = ".csv")
-    on.exit(unlink(temporary_csv), add = TRUE)
     utils::write.csv(observations, temporary_csv, row.names = FALSE)
     result <- brain_forecast_creation(
       readr::read_csv(temporary_csv, show_col_types = FALSE),
       as.integer(request$horizon)
     )
+    unlink(temporary_csv)
     fc <- result$forecast
     respond(list(
       ok = TRUE,
