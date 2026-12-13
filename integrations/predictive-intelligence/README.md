@@ -1,59 +1,82 @@
 # Brain Predictive Intelligence (BPI)
 
-BPI is an **optional R-based analytics extension** for Brain. It does not change
-BrainCore's Python standard-library runtime or claim that Brain has a trained
-neural model, hosted service, or built-in prediction API.
+BPI is an **optional R-based analytics extension** for Brain. The Python core
+remains usable without R or third-party Python packages.
 
 ## Modules
 
 - **Lifespan analysis:** cohort-level Cox proportional-hazards model,
-  survival curves, individual covariate survival curves, and proportional-
-  hazards diagnostics.
-- **Creation forecasting:** annual invention-count forecasting with ARIMA.
-  The caller supplies observed data; a clearly labelled synthetic demo dataset
-  is also provided.
+  survival curves, optional covariate-based curves, and diagnostics.
+- **Creation forecasting:** caller-supplied annual invention counts forecast
+  with ARIMA. The included demonstration data is synthetic.
 
 ## Requirements
 
-- R 4.1 or newer (base pipe syntax is used).
-- R packages: `survival`, `readr`, `dplyr`, and `forecast`.
+- Python 3.10 or newer.
+- R 4.1 or newer.
+- R packages: `survival`, `readr`, `dplyr`, `forecast`, and `jsonlite`.
 
-Install the dependencies explicitly:
+Install R dependencies explicitly:
 
 ```r
-install.packages(c("survival", "readr", "dplyr", "forecast"))
+install.packages(c("survival", "readr", "dplyr", "forecast", "jsonlite"))
 ```
 
-No package is installed automatically by the module.
+No dependencies are installed automatically.
 
-## Usage
-
-From the repository root:
+## Direct R usage
 
 ```r
 source("integrations/predictive-intelligence/R/brain_predictive.R")
 
-# Cohort follow-up CSV; event: 1 = observed event, 0 = right-censored.
-lifespan <- brain_predict_lifespan("path/to/lifespan.csv")
-print(summary(lifespan$model))
-print(lifespan$proportional_hazards_test)
+# event: 1 = observed event; 0 = right-censored.
+fit <- brain_predict_lifespan("path/to/lifespan.csv")
+print(summary(fit$model))
+print(fit$proportional_hazards_test)
 
-# Optional newdata must contain the predictor columns used by the model.
-# The returned curves are conditional survival estimates, not a death date.
+# Optional covariate profiles; categorical levels must match training data.
 individual <- brain_predict_lifespan(
   "path/to/lifespan.csv",
   newdata = readr::read_csv("path/to/prediction_cohort.csv")
 )
 
-# Synthetic demonstration only; not real-world invention history.
-demo <- brain_creation_demo_data()
-creation <- brain_forecast_creation(demo, horizon = 5)
-print(creation$forecast)
+demo <- brain_creation_demo_data() # synthetic only
+forecast <- brain_forecast_creation(demo, horizon = 5)
+print(forecast$forecast)
 ```
 
-## Data contract and safeguards
+## Python-to-R bridge
 
-### Lifespan data
+The adapter is optional and uses a fixed JSON-over-stdin/stdout protocol.
+It invokes a fixed repository-owned R script with `shell=False`, a timeout,
+and a response-size limit. It does not evaluate request-supplied R code.
+
+```python
+from brain import RscriptPredictiveBridge
+
+bridge = RscriptPredictiveBridge(timeout=45)
+
+# Uses the cohort CSV contract below.
+result = bridge.lifespan("path/to/lifespan.csv")
+print(result["cohort_curve"])
+
+# At least 8 consecutive annual observations.
+observations = [
+    {"year": year, "inventions": count}
+    for year, count in [
+        (2015, 12), (2016, 14), (2017, 13), (2018, 16),
+        (2019, 18), (2020, 20), (2021, 19), (2022, 23)
+    ]
+]
+forecast = bridge.creation(observations, horizon=3)
+print(forecast["mean"])
+```
+
+The adapter raises `PredictiveBridgeError` for missing Rscript, timeouts,
+non-zero process exits, malformed responses, and R-side errors. Input
+validation errors are raised as `ValueError` or `FileNotFoundError`.
+
+## Lifespan data contract and safeguards
 
 Required columns: `duration`, `event`, `age`, `gender`, `weight`,
 `height`, `blood_pressure`, `smoker`, `alcohol`, `exercise_freq`,
@@ -63,31 +86,30 @@ Required columns: `duration`, `event`, `age`, `gender`, `weight`,
 - Duration is positive follow-up time in a consistent unit.
 - Event is binary: 1 for the event of interest and 0 for right-censoring.
 - Height is in centimetres; weight is in kilograms.
-- Missing values are rejected rather than silently dropped or imputed.
+- Missing values are rejected; no silent imputation is performed.
 - Prediction categories must match levels represented in training data.
-- Check proportional-hazards diagnostics, model fit, calibration, censoring,
+- Check proportional-hazards assumptions, model fit, calibration, censoring,
   missingness, and external validation before interpreting results.
 
-This model estimates survival probabilities for a defined study population.
-It does **not** determine an individual's lifespan, predict a death date, or
-provide a medical diagnosis or treatment recommendation. Use only appropriately
-consented, de-identified data with suitable governance.
+The model estimates population-derived survival probabilities. It does not
+determine an individual's lifespan, predict a death date, diagnose disease,
+or recommend treatment. Use appropriately consented, de-identified data with
+suitable governance.
 
-### Creation data
+## Creation data contract
 
-Required columns: consecutive, unique annual `year` values and non-negative
-`inventions` counts. The baseline is univariate ARIMA. It does not use GDP,
-technology index, or startup counts. Those variables require a separately
-specified and validated multivariate model with future predictor values.
+Creation observations require unique, consecutive annual `year` values and
+finite, non-negative `inventions` counts. The baseline is univariate ARIMA;
+GDP, technology index, and startup counts are not silently used. A multivariate
+model needs a separately specified and validated design and future predictors.
 
-The bundled demo values are synthetic and must never be presented as observed
-historical statistics. Forecast intervals express model uncertainty, not
-guarantees.
+Forecast intervals represent model uncertainty, not guarantees. Synthetic
+demo values must never be presented as observed historical statistics.
 
 ## Integration boundary
 
-BPI is currently a library-level R extension. It is not yet connected to
-BrainCore, does not expose an HTTP endpoint, and does not persist model objects.
-A future bridge should be designed as an explicit adapter with versioned input
-and output schemas, subprocess isolation, timeouts, and no implicit transfer of
-sensitive health data.
+The Python adapter is an explicit subprocess bridge, not a network service.
+It is not automatically invoked by `BrainCore.think()`, does not persist
+models, and does not transfer data except when a caller explicitly invokes
+the adapter and supplies a file. The caller is responsible for authorizing
+file access and governing sensitive inputs.
