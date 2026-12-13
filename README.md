@@ -11,7 +11,7 @@ The first baseline deliberately uses only the Python standard library:
 - **RuleBasedReasoner:** transparent heuristic analysis. It is a baseline adapter, not a trained language model and not a substitute for semantic reasoning.
 - **Tests:** standard-library unit tests for the implemented behavior.
 
-No network service, database, cloud runtime, external model, third-party package, or automatic synchronization is required.
+No network service, database, cloud runtime, external model, third-party package, or automatic synchronization is required by the core.
 
 ## Architecture
 
@@ -30,10 +30,27 @@ AnalysisResult       Explicit state
 
 The reasoning engine is replaceable behind a small interface. Future model-based reasoning, persistent storage, and an API are extension points, not features claimed by this baseline.
 
+## Optional predictive intelligence extension
+
+The repository includes an opt-in R extension under
+`integrations/predictive-intelligence/`:
+
+- **Lifespan analysis:** cohort-level Cox proportional-hazards modelling,
+  survival curves, optional covariate-based curves, and proportional-hazards
+  diagnostics.
+- **Creation forecasting:** annual invention-count forecasting with ARIMA.
+- **Explicit boundary:** this extension does not add R dependencies to the
+  Python core, does not connect automatically to BrainCore, and does not expose
+  a network API.
+
+See [the predictive intelligence guide](integrations/predictive-intelligence/README.md)
+for installation, data contracts, usage, and scientific safeguards. Its bundled
+creation dataset is synthetic demonstration data, not observed history.
+
 ## Requirements
 
 - Python 3.10 or newer
-- No third-party runtime dependencies
+- No third-party runtime dependencies for the core
 
 ## Run tests
 
@@ -68,10 +85,13 @@ Memory is in-process and is lost when the process exits. Do not store secrets in
 | Keyword extraction | Implemented |
 | In-process memory | Implemented |
 | Unit tests | 9 passed locally |
+| Optional R survival-analysis module | Added; runtime validation pending |
+| Optional R ARIMA forecasting module | Added; runtime validation pending |
 | Trained neural reasoning | Not implemented |
 | Persistent memory | Not implemented |
 | HTTP/API server | Not implemented |
 | Adaptive model training | Not implemented |
+| BrainCore-to-BPI runtime bridge | Not implemented |
 
 ## Project boundary
 
