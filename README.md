@@ -1,3 +1,6 @@
+<img width="1125" height="766" alt="IMG_0342" src="https://github.com/user-attachments/assets/0df33964-3ed1-4cc1-b677-180dd46c8aef" />
+
+
 # Brain
 
 Brain is an independent, local-first cognitive-processing project. Its implementation establishes a small, testable core for input analysis, hybrid candidate ranking, and explicit memory operations.
