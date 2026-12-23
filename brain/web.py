@@ -15,6 +15,25 @@ WEB_ROOT = Path(__file__).resolve().parent.parent / "web"
 
 class BrainRequestHandler(BaseHTTPRequestHandler):
     brain = BrainCore()
+    encoder = None
+    encoder_attempted = False
+    encoder_error = None
+
+    @classmethod
+    def semantic_encoder(cls):
+        import os
+        if cls.encoder_attempted:
+            return cls.encoder
+        cls.encoder_attempted = True
+        model_path = os.environ.get("BRAIN_BERT_MODEL", "bert-large-uncased")
+        adapter_path = os.environ.get("BRAIN_LORA_ADAPTER")
+        try:
+            from .models.bert_encoder import BertLargeEncoder
+            cls.encoder = BertLargeEncoder(model_path, adapter_path)
+        except Exception as exc:
+            cls.encoder_error = str(exc)
+            cls.encoder = None
+        return cls.encoder
 
     def _json(self, status: int, payload: dict) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -28,7 +47,11 @@ class BrainRequestHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         if parsed.path == "/api/health":
-            return self._json(200, {"status": "ok", "service": "Brain", "model": "rule-based baseline"})
+            return self._json(200, {
+                "status": "ok", "service": "Brain",
+                "model": "BERT-Large + LoRA" if self.encoder is not None else "rule-based baseline",
+                "semantic_encoder_loaded": self.encoder is not None,
+            })
         relative = "index.html" if parsed.path in ("/", "") else unquote(parsed.path.lstrip("/"))
         target = (WEB_ROOT / relative).resolve()
         if WEB_ROOT.resolve() not in target.parents and target != WEB_ROOT.resolve():
@@ -66,10 +89,16 @@ class BrainRequestHandler(BaseHTTPRequestHandler):
             candidates = payload.get("candidates", [])
             if not isinstance(candidates, list):
                 raise ValueError("candidates must be an array")
+            encoder = self.semantic_encoder()
+            semantic_scores = {}
+            if encoder is not None and any(item.get("semantic_score") is None for item in candidates):
+                missing = [item for item in candidates if item.get("semantic_score") is None]
+                values = encoder.similarity(query, [item["text"] for item in missing])
+                semantic_scores = {item["id"]: value for item, value in zip(missing, values)}
             ranked = self.brain.rank_candidates(query, [
                 RankingCandidate(
                     candidate_id=item["id"], text=item["text"],
-                    semantic_score=item.get("semantic_score"),
+                    semantic_score=item.get("semantic_score", semantic_scores.get(item["id"])),
                     recency_score=item.get("recency_score"),
                     memory_score=item.get("memory_score"),
                     quality_score=item.get("quality_score"),
@@ -81,7 +110,9 @@ class BrainRequestHandler(BaseHTTPRequestHandler):
                 "score": item.score,
                 "features": dict(item.feature_scores),
                 "weights": dict(item.effective_weights),
-            } for item in ranked], "ranker": "provisional LMLM Berry"})
+            } for item in ranked], "ranker": "provisional LMLM Berry",
+                "semantic_encoder": "enabled" if encoder is not None else "disabled",
+                "semantic_encoder_error": self.encoder_error if encoder is None else None})
         except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
             return self._json(400, {"error": str(exc)})
 
