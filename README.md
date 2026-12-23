@@ -147,3 +147,53 @@ Memory is in-process and is lost when the process exits. Do not store secrets in
 ## Project boundary
 
 Brain is maintained in this repository. Keep its core independently buildable and avoid adding third-party repositories, packages, hosted services, or external synchronization without a separate explicit decision.
+
+
+## BrainAI web interface
+
+A browser interface and local JSON API are included. The server uses only the Python standard library unless the optional neural encoder is explicitly enabled.
+
+Start it from the repository root:
+
+```bash
+python -m brain.web --host 127.0.0.1 --port 8765
+```
+
+Open **http://127.0.0.1:8765**. The interface exposes heuristic intent analysis and provisional LMLM Berry candidate ranking. API endpoints:
+
+- `GET /api/health`
+- `POST /api/think` with `{"text":"your input"}`
+- `POST /api/rank` with `{"query":"...","candidates":[{"id":"a","text":"..."}]}`
+
+The service binds to loopback by default. Do not expose it to a network or the public internet without adding authentication, TLS, request limits, and an appropriate deployment boundary. The local interface is not a hosted public website.
+
+### Enable optional BERT-Large + LoRA inference
+
+Install the optional stack and provide a compatible model/adaptor:
+
+```bash
+python -m pip install -r requirements-ml.txt
+export BRAIN_ENABLE_BERT=1
+export BRAIN_BERT_MODEL=bert-large-uncased
+# Optional PEFT adapter directory:
+export BRAIN_LORA_ADAPTER=/absolute/path/to/adapter
+python -m brain.web
+```
+
+BERT loading is opt-in to avoid unexpected model downloads. If no adapter is supplied, the base BERT encoder can still provide semantic features; this does not mean it is LoRA-fine-tuned. The current encoder uses masked mean pooling and maps cosine similarity from [-1, 1] to [0, 1] for the ranker's feature scale. These values are not calibrated probabilities.
+
+### Train a LoRA adapter
+
+Prepare UTF-8 JSONL with one object per line:
+
+```json
+{"query":"BERT semantic retrieval","positive":"A semantic encoder ranks relevant passages","negative":"A recipe for tomato soup"}
+```
+
+Then run:
+
+```bash
+python training/train_lora.py --data data/pairs.jsonl --output artifacts/brain-bert-lora
+```
+
+Training has not been run and no trained adapter is bundled. BERT-Large fine-tuning is resource-intensive; validate dataset quality, accelerator memory, retrieval metrics, and adapter compatibility before production use. See [the model integration guide](Docs/MODEL_INTEGRATION.md).
