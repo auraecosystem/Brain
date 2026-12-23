@@ -750,7 +750,7 @@ Verified in repository
 
 BrainAI should be understood as a modular intelligence framework rather than a single neural network.
 
-https://images.openai.com/static-rsc-4/BKlrk5v3Wcb49rXtVKYL3yqXKKAi5qbhJI51bQOo3_IAkyxh4UVbRLCW8Cs-CenIG-d68WUffb_kmIdU2QjpfChJ5sseqtzZ9ZkWyLr1YFxTcP5tWlQqjXRKRFou2sHrvXCGr9mvOECgb59aRsxQIIMkf7ucn78ouzlFlm8OqY0?purpose=inline
+[!](https://images.openai.com/static-rsc-4/BKlrk5v3Wcb49rXtVKYL3yqXKKAi5qbhJI51bQOo3_IAkyxh4UVbRLCW8Cs-CenIG-d68WUffb_kmIdU2QjpfChJ5sseqtzZ9ZkWyLr1YFxTcP5tWlQqjXRKRFou2sHrvXCGr9mvOECgb59aRsxQIIMkf7ucn78ouzlFlm8OqY0?purpose=inline)
 
 Its central idea is to separate representation, adaptation, reasoning, memory, ranking and verification.
 
