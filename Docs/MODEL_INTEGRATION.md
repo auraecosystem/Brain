@@ -26,7 +26,6 @@ BrainCore.rank_candidates
         v
 LMLMBerryRanker (provisional)
 ```
-
 The standard-library core remains importable without PyTorch, Transformers, or PEFT. Model dependencies load only when the optional encoder is constructed.
 
 ## Encoder contract
@@ -73,6 +72,11 @@ A GPU is strongly recommended for BERT-Large. Training was not executed as part 
 
 ## Evaluation required before production
 
+Report at minimum Recall@K, Precision@K, MRR, nDCG@K, MAP, latency, throughput, peak memory, model load time, adapter trainable parameter count, and confidence intervals across a fixed held-out set. Compare lexical-only Berry, base BERT, BERT+LoRA, and hybrid variants. Include multilingual and out-of-domain tests if those are product requirements.
+
+## Security and operations
+
+The included web server binds to 127.0.0.1 by default and has no authentication. Do not expose it publicly without authentication, TLS, rate limiting, request-size enforcement at the proxy, structured logging, and a production WSGI/ASGI or reverse-proxy deployment design. The included HTTP server is a local development interface, not a production hosting stack.
 Report Recall@K, Precision@K, MRR, nDCG@K, MAP, latency, throughput, peak memory, model load time, adapter trainable parameter count, and confidence intervals across a fixed held-out set. Compare lexical-only Berry, base BERT, BERT+LoRA, and hybrid variants. Include multilingual and out-of-domain tests if required.
 
 ## Security and operations
