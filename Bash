@@ -1,0 +1,2 @@
+curl -sf http://127.0.0.1:8765/api/health
+python -m brain.web --host 127.0.0.1 --port 8765
