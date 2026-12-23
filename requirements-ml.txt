@@ -1,0 +1,6 @@
+# Optional inference and LoRA fine-tuning stack; not required by Brain core.
+torch>=2.2
+transformers>=4.40
+peft>=0.10
+safetensors>=0.4
+accelerate>=0.29

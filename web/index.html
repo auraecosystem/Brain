@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>BrainAI — LMLM Nexus</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:#0b1220;color:#e7edf7}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#20345a 0,transparent 35%),#0b1220;min-height:100vh}
+    header{padding:26px max(22px,calc((100vw - 1080px)/2));border-bottom:1px solid #29364b;display:flex;justify-content:space-between;align-items:center}
+    .brand{font-weight:800;letter-spacing:.04em}.tag{color:#9fb2d0;font-size:12px}
+    main{max-width:1080px;margin:38px auto;padding:0 22px}.hero{margin-bottom:28px}.hero h1{font-size:clamp(32px,6vw,54px);margin:0 0 10px}.hero p{color:#aab8cc;max-width:700px;line-height:1.6}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:#121d2e;border:1px solid #2a3a52;border-radius:16px;padding:22px;box-shadow:0 16px 40px #0003}
+    h2{font-size:18px;margin:0 0 14px}label{display:block;color:#aab8cc;font-size:13px;margin:12px 0 7px}
+    textarea,input{width:100%;background:#0b1423;color:#eef4ff;border:1px solid #344761;border-radius:9px;padding:12px;font:inherit}
+    textarea{min-height:112px;resize:vertical}button{border:0;border-radius:9px;background:#7bb5ff;color:#081321;padding:11px 16px;font-weight:750;cursor:pointer;margin-top:12px}
+    button:hover{filter:brightness(1.08)}pre,.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#0a1422;border:1px solid #263951;padding:14px;border-radius:10px;color:#cfe1fa;min-height:60px}
+    .muted{color:#8fa3bf;font-size:12px;line-height:1.5}.status{font-size:12px;color:#86d6ad}footer{max-width:1080px;margin:22px auto;padding:0 22px 32px;color:#7f93ae;font-size:12px}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}header{padding:20px 22px}}
+  </style>
+</head>
+<body>
+<header><div class="brand">BRAIN<span style="color:#7bb5ff">AI</span></div><div class="tag">AURA ECOSYSTEM · LOCAL-FIRST</div></header>
+<main>
+  <section class="hero"><h1>Think. Rank. Retrieve.</h1><p>Access Brain's cognitive-processing core, inspect transparent heuristic analysis, and rank candidate knowledge with the provisional LMLM Berry hybrid ranker.</p><div id="health" class="status">Checking Brain service…</div></section>
+  <section class="grid">
+    <article class="panel"><h2>Intent analysis</h2><label for="prompt">Enter text</label><textarea id="prompt" placeholder="What should Brain analyze?"></textarea><button id="think">Analyze input</button><div id="think-result" class="result" aria-live="polite">Analysis will appear here.</div><p class="muted">Uses the current transparent rule-based reasoner. This is not a trained generative model.</p></article>
+    <article class="panel"><h2>LMLM Berry ranking</h2><label for="query">Search query</label><input id="query" value="BERT semantic retrieval"><label for="docs">Candidate documents (one per line)</label><textarea id="docs">BERT encoder and semantic retrieval
+Local memory and knowledge storage
+Unrelated project notes</textarea><button id="rank">Rank candidates</button><div id="rank-result" class="result" aria-live="polite">Ranked results will appear here.</div><p class="muted">Scores are relative engineering signals, not probabilities. Optional BERT/LoRA scoring is not activated by this baseline interface.</p></article>
+  </section>
+</main>
+<footer>BrainAI · BERT-Large + LoRA are optional model integrations; a trained adapter must be supplied separately. Keep this service on localhost unless you configure authentication and TLS.</footer>
+<script>
+const $=id=>document.getElementById(id);
+async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw new Error(data.error||r.statusText);return data}
+$('think').onclick=async()=>{try{$('think-result').textContent=JSON.stringify(await post('/api/think',{text:$('prompt').value}),null,2)}catch(e){$('think-result').textContent=e.message}};
+$('rank').onclick=async()=>{try{const candidates=$('docs').value.split('\n').map((text,i)=>({id:'doc-'+(i+1),text})).filter(x=>x.text.trim());$('rank-result').textContent=JSON.stringify(await post('/api/rank',{query:$('query').value,candidates}),null,2)}catch(e){$('rank-result').textContent=e.message}};
+fetch('/api/health').then(r=>r.json()).then(x=>$('health').textContent='● '+x.status+' · '+x.model).catch(()=>$('health').textContent='● Service status unavailable');
+</script>
+</body></html>
