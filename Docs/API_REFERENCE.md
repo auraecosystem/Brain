@@ -13,7 +13,7 @@
 
 - LMLMBerryRanker(weights=None): create a ranker using default or custom RankingWeights.
 - rank(query, candidates): return candidates in descending score order. Ties preserve input order.
-- Missing optional feature values are excluded and remaining configured weights are renormalized per candidate.
+- Optional feature weights are normalized once for the complete candidate batch. Missing candidate-level scores contribute zero.
 
 ## RankingCandidate
 
@@ -34,8 +34,8 @@ Default weights are semantic 0.35, lexical 0.25, recency 0.15, memory 0.15, and 
 Immutable output record:
 - candidate: original candidate record.
 - score: weighted score in [0, 1].
-- feature_scores: available feature values used for this candidate.
-- effective_weights: normalized weights actually used.
+- feature_scores: observed feature values used for this candidate.
+- effective_weights: shared normalized weights used for the batch.
 
 ## AnalysisResult
 
