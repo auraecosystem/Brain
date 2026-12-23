@@ -52,6 +52,17 @@ class LMLMBerryRankerTests(unittest.TestCase):
         )
         self.assertEqual(result[0].candidate.candidate_id, "b")
 
+    def test_invalid_weights_rejected(self):
+        for values in (
+            {"semantic": -0.1},
+            {"semantic": "high"},
+            {"semantic": True},
+            {"semantic": float("nan")},
+        ):
+            with self.subTest(values=values):
+                with self.assertRaises(ValueError):
+                    RankingWeights(**values)
+
     def test_invalid_query_and_scores_rejected(self):
         with self.assertRaises(ValueError):
             self.ranker.rank("   ", [])
