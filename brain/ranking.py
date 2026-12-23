@@ -22,8 +22,12 @@ class RankingWeights:
 
     def __post_init__(self) -> None:
         values = (self.semantic, self.lexical, self.recency, self.memory, self.quality)
-        if any(not math.isfinite(value) or value < 0 for value in values):
-            raise ValueError("ranking weights must be finite and non-negative")
+        if any(
+            isinstance(value, bool) or not isinstance(value, (int, float))
+            or not math.isfinite(value) or value < 0
+            for value in values
+        ):
+            raise ValueError("ranking weights must be finite, numeric, and non-negative")
         if sum(values) <= 0:
             raise ValueError("at least one ranking weight must be positive")
 
