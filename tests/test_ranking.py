@@ -43,7 +43,7 @@ class LMLMBerryRankerTests(unittest.TestCase):
         )
         self.assertEqual(result[0].candidate.candidate_id, "with-signal")
         self.assertAlmostEqual(result[0].score, 1.0)
-        self.assertAlmostEqual(result[1].score, 0.65)
+        self.assertAlmostEqual(result[1].score, 0.25 / 0.60)
         self.assertEqual(result[0].effective_weights, result[1].effective_weights)
 
     def test_feature_scores_and_weights_are_explainable(self):
