@@ -43,7 +43,7 @@ The current baseline combines up to five normalized signals:
 | Memory | 0.15 | Optional caller-supplied memory relevance score |
 | Quality | 0.10 | Optional caller-supplied quality score |
 
-Each supplied score must be in [0, 1]. Missing optional signals are excluded and remaining weights are renormalized per candidate. Results include feature scores and effective weights for inspection. Ties preserve input order.
+Each supplied score must be in [0, 1]. The ranker identifies which optional signals are present anywhere in the candidate batch, then renormalizes the configured weights once for the entire batch. A missing candidate-level signal contributes zero. This keeps score scales comparable across candidates. Results include observed feature scores and the shared effective weights. Ties preserve input order.
 
 This is a provisional design. It must not be described as the original or definitive LMLM Berry algorithm until its source specification is recovered and validated.
 
