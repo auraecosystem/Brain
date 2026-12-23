@@ -25,13 +25,26 @@ class LMLMBerryRankerTests(unittest.TestCase):
                          ["strong", "weak"])
         self.assertGreater(result[0].score, result[1].score)
 
-    def test_missing_optional_features_are_renormalized(self):
+    def test_missing_optional_features_are_batch_renormalized(self):
         result = self.ranker.rank(
             "semantic search",
             [RankingCandidate("a", "semantic search")],
         )[0]
         self.assertAlmostEqual(result.score, 1.0)
         self.assertEqual(result.effective_weights, (("lexical", 1.0),))
+
+    def test_missing_candidate_signal_does_not_change_batch_scale(self):
+        result = self.ranker.rank(
+            "query",
+            [
+                RankingCandidate("with-signal", "query", semantic_score=1.0),
+                RankingCandidate("without-signal", "query"),
+            ],
+        )
+        self.assertEqual(result[0].candidate.candidate_id, "with-signal")
+        self.assertAlmostEqual(result[0].score, 1.0)
+        self.assertAlmostEqual(result[1].score, 0.65)
+        self.assertEqual(result[0].effective_weights, result[1].effective_weights)
 
     def test_feature_scores_and_weights_are_explainable(self):
         result = self.ranker.rank(
