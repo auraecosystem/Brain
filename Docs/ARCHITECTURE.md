@@ -35,11 +35,11 @@ Default configured weights:
 | Memory | 0.15 |
 | Quality | 0.10 |
 
-Lexical relevance is query-token coverage: the number of unique query tokens present in the candidate text divided by the number of unique query tokens. Optional feature scores are caller-supplied values in [0, 1]. Missing optional features are removed from that candidate's calculation and the remaining configured weights are renormalized to sum to one.
+Lexical relevance is query-token coverage: the number of unique query tokens present in the candidate text divided by the number of unique query tokens. Optional feature scores are caller-supplied values in [0, 1].
 
-The output includes the total score, feature scores, and effective weights. Sorting is descending by score and stable for ties. The implementation rejects invalid scores, empty query/candidate text, and duplicate candidate IDs.
+The ranker determines which optional features are present anywhere in the candidate batch, then renormalizes configured weights once for the batch. A missing candidate-level feature contributes zero; all candidates therefore use the same effective weights and comparable score scales. The output includes observed feature scores and effective weights. Sorting is descending by score and stable for ties.
 
-A semantic model can supply semantic_score, but the ranker does not load or train BERT-Large or LoRA. Model inference belongs behind an optional adapter so the baseline remains dependency-free.
+The implementation rejects invalid scores, empty query/candidate text, and duplicate candidate IDs. A semantic model can supply semantic_score, but the ranker does not load or train BERT-Large or LoRA. Model inference belongs behind an optional adapter so the baseline remains dependency-free.
 
 ## Reasoning contract
 
