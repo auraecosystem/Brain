@@ -77,7 +77,7 @@ The semantic_score field is an integration seam for a BERT/LoRA encoder or anoth
 ## Optional predictive intelligence extension
 
 The repository includes an opt-in R analytics extension and Python subprocess adapter under
-integrations/predictive-intelligence/:
+[integrations/predictive-intelligence/](integrations/predictive-intelligence/):
 
 - **Lifespan analysis:** cohort-level Cox proportional-hazards modelling,
   survival curves, optional covariate-based curves, and diagnostics.
@@ -88,7 +88,8 @@ integrations/predictive-intelligence/:
 The extension is not invoked automatically by BrainCore.think(). It
 does not add third-party dependencies to the Python core, expose an HTTP service,
 or persist model objects. R dependencies are opt-in. See the
-predictive intelligence guide for setup, usage, data contracts, and scientific safeguards.
+[predictive intelligence guide](integrations/predictive-intelligence/README.md)
+for setup, usage, data contracts, and scientific safeguards.
 
 ## Requirements
 
@@ -103,6 +104,22 @@ From the repository root:
 ~~~bash
 python -m unittest discover -s tests -v
 ~~~
+
+## Minimal example
+
+~~~python
+from brain import BrainCore
+
+brain = BrainCore()
+result = brain.think("How should I organize local project files?")
+print(result.intent)
+print(result.keywords)
+
+brain.remember("project", "Brain")
+print(brain.recall("project"))
+~~~
+
+Memory is in-process and is lost when the process exits. Do not store secrets in it.
 
 ## Engineering status
 
