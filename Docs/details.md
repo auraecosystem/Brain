@@ -1,3 +1,5 @@
+
+
 # **BERT-Large + LoRA for BrainAI**
 
 I’ll treat this as a request to use **BERT-Large as the pretrained base model and LoRA as its parameter-efficient adaptation layer**.
@@ -520,4 +522,106 @@ BrainAI integration
 
 Unverified
 
-**To prove the actual model, not just the mathematics, provide **`config.json`** and **`model.safetensors`** or the complete downloaded model directory.** I can then inspect the real tensors, calculate the actual parameter count, check LoRA evidence and determine whether the checkpoint is genuinely compatible with BERT-Large.
+**To prove the actual model, not just the mathematics, provide **`config.json`** and **`model.safetensors`** or the complete downloaded model directory.** I can then inspect the real tensors, calculate the actual parameter count, check LoRA evidence and determine whether the checkpoint is genuinely compatible with BERT-Large
+.
+
+Implementation committed
+
+Draft PR ready
+
+
+
+Implemented the provisional **LMLM Berry ranking engine** in your `auraecosystem/Brain` repository.
+
+## **What was implemented**
+
+### **1. Hybrid ranking engine**
+
+Created `brain/ranking.py` with five configurable ranking signals:
+
+| Signal              | Default weight |
+| ------------------- | -------------- |
+| Semantic similarity | 35%            |
+| Lexical relevance   | 25%            |
+| Recency             | 15%            |
+| Memory relevance    | 15%            |
+| Quality             | 10%            |
+
+The ranking engine includes:
+
+- Configurable weights.
+- Input and score validation.
+- Batch-consistent weight normalization.
+- Stable ranking when scores tie.
+- Feature-level scoring explanations.
+
+Missing optional signals contribute zero, preventing candidates from receiving artificially inflated scores through individual weight renormalization.
+
+### **2. BrainCore integration**
+
+Added:
+
+```python
+from brain import BrainCore, RankingCandidate
+
+brain = BrainCore()
+
+ranked = brain.rank_candidates(
+    "BERT semantic retrieval",
+    [
+        RankingCandidate(
+            "document-1",
+            "BERT semantic retrieval architecture",
+            semantic_score=0.92,
+            recency_score=0.8,
+            memory_score=0.7,
+            quality_score=0.9,
+        ),
+        RankingCandidate(
+            "document-2",
+            "Unrelated technical notes",
+        ),
+    ],
+)
+
+for result in ranked:
+    print(result.candidate.candidate_id, result.score)
+```
+
+iframe
+
+### **3. Repository changes**
+
+- `brain/ranking.py` — new ranking engine.
+- `brain/core.py` — BrainCore integration.
+- `brain/__init__.py` — public API exports.
+- `tests/test_ranking.py` — nine ranking tests.
+- `README.md` — updated usage and project status.
+- `Docs/ARCHITECTURE.md` — architecture documentation.
+- `Docs/API_REFERENCE.md` — API documentation.
+
+## **Validation**
+
+5 focused checks passed
+
+The isolated Python checks covered ranking, weight normalization, invalid inputs, custom weights and duplicate IDs.
+
+The complete repository test suite has not yet been executed because the execution environment could not clone GitHub. The actual repository test suite still needs to run before merging.
+
+## **GitHub delivery**
+
+**auraecosystem/Brain — Pull Request #6**
+
+Add provisional LMLM Berry hybrid ranking.
+
+Mergeable
+
+Draft
+
+[Review implementation on GitHub](https://github.com/auraecosystem/Brain/pull/6?utm_source=chatgpt.com)
+
+16 commits · 7 files changed · Not merged
+
+**Important distinction:** This implements the ranking engine, not BERT-Large or LoRA inference. The semantic-score interface is ready for those components, but their integration remains separate work. The Berry formula is provisional until its original specification is recovered.
+
+I left the pull request unmerged so the changes can be reviewed first.
