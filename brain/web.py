@@ -25,6 +25,8 @@ class BrainRequestHandler(BaseHTTPRequestHandler):
         if cls.encoder_attempted:
             return cls.encoder
         cls.encoder_attempted = True
+        if os.environ.get("BRAIN_ENABLE_BERT", "").lower() not in ("1", "true", "yes"):
+            return None
         model_path = os.environ.get("BRAIN_BERT_MODEL", "bert-large-uncased")
         adapter_path = os.environ.get("BRAIN_LORA_ADAPTER")
         try:
