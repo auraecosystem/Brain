@@ -1,3 +1,4 @@
+
 # BrainAI: HybridModel — Verification and Technical Audit
 
 Model handle: auraecosystem/brainai/other/hybridmodel
@@ -749,6 +750,8 @@ Verified in repository
 
 BrainAI should be understood as a modular intelligence framework rather than a single neural network.
 
+https://images.openai.com/static-rsc-4/BKlrk5v3Wcb49rXtVKYL3yqXKKAi5qbhJI51bQOo3_IAkyxh4UVbRLCW8Cs-CenIG-d68WUffb_kmIdU2QjpfChJ5sseqtzZ9ZkWyLr1YFxTcP5tWlQqjXRKRFou2sHrvXCGr9mvOECgb59aRsxQIIMkf7ucn78ouzlFlm8OqY0?purpose=inline
+
 Its central idea is to separate representation, adaptation, reasoning, memory, ranking and verification.
 
 The most important addition is LMLM Berry: it can become the decision-ordering subsystem that evaluates multiple candidate outputs and identifies the strongest supported candidate.
@@ -758,3 +761,4 @@ However, the name alone does not establish its mathematical identity. Recovering
 **My conclusion:** Keep BrainCore as the orchestration foundation, BERT-Large + LoRA as an optional semantic encoder, and LMLM Berry as a separately testable ranking engine. This gives BrainAI a coherent path toward a hybrid system without sacrificing the existing lightweight core.
 
 The highest-value next research task is to recover the original `lmlm_berry` definition and formalize its scoring function before implementing it.
+
