@@ -100,7 +100,7 @@ class BrainRequestHandler(BaseHTTPRequestHandler):
             ranked = self.brain.rank_candidates(query, [
                 RankingCandidate(
                     candidate_id=item["id"], text=item["text"],
-                    semantic_score=item.get("semantic_score", semantic_scores.get(item["id"])),
+                    semantic_score=(item.get("semantic_score") if item.get("semantic_score") is not None else semantic_scores.get(item["id"])),
                     recency_score=item.get("recency_score"),
                     memory_score=item.get("memory_score"),
                     quality_score=item.get("quality_score"),
