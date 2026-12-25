@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "LMLM Network Access & Inference Registry",
+  "version": "2.0.0",
+  "status": "experimental",
+
+  "inference": {
+    "routing_strategy": "policy_based",
+    "default_provider": null,
+    "fallback_enabled": true,
+    "health_checks": true,
+    "timeout_ms": 120000,
+    "max_retries": 3,
+    "providers": [
+      {
+        "id": "anthropic",
+        "endpoint": "https://api.anthropic.com",
+        "enabled": true,
+        "capabilities": ["chat", "streaming", "tools"],
+        "permissions": ["inference"]
+      },
+      {
+        "id": "claude-platform",
+        "endpoint": "https://platform.claude.com",
+        "enabled": true,
+        "capabilities": ["model_management"],
+        "permissions": ["read"]
+      },
+      {
+        "id": "openrouter",
+        "endpoint": "https://openrouter.ai",
+        "enabled": true,
+        "capabilities": ["chat", "model_routing"],
+        "permissions": ["inference"]
+      },
+      {
+        "id": "together",
+        "endpoint": "https://api.together.xyz",
+        "enabled": true,
+        "capabilities": ["chat", "embeddings"],
+        "permissions": ["inference"]
+      },
+      {
+        "id": "replicate",
+        "endpoint": "https://api.replicate.com",
+        "enabled": true,
+        "capabilities": ["model_execution"],
+        "permissions": ["inference"]
+      },
+      {
+        "id": "runpod",
+        "endpoint": "https://api.runpod.io",
+        "enabled": true,
+        "capabilities": ["gpu_compute", "model_hosting"],
+        "permissions": ["inference"]
+      },
+      {
+        "id": "modal",
+        "endpoint": "https://api.modal.com",
+        "enabled": true,
+        "capabilities": ["serverless_compute"],
+        "permissions": ["inference"]
+      },
+      {
+        "id": "lambda",
+        "endpoint": "https://cloud.lambdalabs.com",
+        "enabled": true,
+        "capabilities": ["gpu_compute"],
+        "permissions": ["inference"]
+      },
+      {
+        "id": "vast",
+        "endpoint": "https://console.vast.ai",
+        "enabled": true,
+        "capabilities": ["gpu_compute"],
+        "permissions": ["inference"]
+      },
+      {
+        "id": "venice",
+        "endpoint": "https://api.venice.ai",
+        "enabled": true,
+        "capabilities": ["chat"],
+        "permissions": ["inference"],
+        "privacy_role": "pinned_provider"
+      },
+      {
+        "id": "lmlm",
+        "endpoint": null,
+        "enabled": true,
+        "capabilities": ["native_inference", "orchestration"],
+        "permissions": ["inference"]
+      },
+      {
+        "id": "neomind",
+        "endpoint": "https://neomindai.io",
+        "enabled": true,
+        "capabilities": ["model_orchestration"],
+        "permissions": ["inference"]
+      },
+      {
+        "id": "web4",
+        "endpoint": "https://api.web4app.io",
+        "enabled": true,
+        "capabilities": ["gateway", "agent_routing"],
+        "permissions": ["inference"]
+      },
+      {
+        "id": "local",
+        "endpoint": "http://127.0.0.1:8000",
+        "enabled": true,
+        "capabilities": ["local_inference"],
+        "permissions": ["inference"],
+        "network_scope": "loopback_only"
+      }
+    ]
+  },
+
+  "network": {
+    "default_policy": "deny",
+    "protocols": ["https"],
+    "allow_http_for_loopback": true,
+    "allow_redirects": false,
+    "verify_tls": true,
+    "block_private_networks": true,
+    "block_link_local": true,
+    "block_metadata_endpoints": true,
+    "dns_rebinding_protection": true,
+    "validate_resolved_ip": true,
+    "maximum_redirects": 0,
+    "maximum_response_size_mb": 100,
+    "connection_timeout_ms": 15000
+  },
+
+  "permissions": {
+    "levels": {
+      "ro": ["read"],
+      "rw": ["read", "create", "update"],
+      "admin": ["read", "create", "update", "delete", "execute"]
+    },
+    "default": "ro",
+    "require_authorization_for_write": true,
+    "require_authorization_for_execute": true,
+    "require_authorization_for_delete": true
+  },
+
+  "domains": {
+    "api.anthropic.com": "rw",
+    "platform.claude.com": "rw",
+    "claude.ai": "rw",
+    "console.anthropic.com": "rw",
+    "api.venice.ai": "ro",
+    "openrouter.ai": "ro",
+    "api.runpod.io": "ro",
+    "api.modal.com": "ro",
+    "cloud.lambdalabs.com": "ro",
+    "api.together.xyz": "ro",
+    "api.replicate.com": "ro",
+    "console.vast.ai": "ro",
+    "api.github.com": "ro",
+    "github.com": "ro",
+    "gist.github.com": "ro",
+    "registry.npmjs.org": "ro",
+    "pypi.org": "ro",
+    "huggingface.co": "ro",
+    "datasets-server.huggingface.co": "ro",
+    "arxiv.org": "ro",
+    "openreview.net": "ro",
+    "docs.anthropic.com": "ro",
+    "docs.claude.com": "ro",
+    "docs.github.com": "ro",
+    "docs.nvidia.com": "ro",
+    "docs.runpod.io": "ro",
+    "docs.modal.com": "ro",
+    "docs.vllm.ai": "ro",
+    "docs.aws.amazon.com": "ro",
+    "cloud.google.com": "ro",
+    "learn.microsoft.com": "ro",
+    "kubernetes.io": "ro",
+    "docker.io": "ro",
+    "ghcr.io": "ro",
+    "quay.io": "ro",
+    "pytorch.org": "ro",
+    "www.tensorflow.org": "ro",
+    "numpy.org": "ro",
+    "scipy.org": "ro",
+    "www.postgresql.org": "ro",
+    "developer.mozilla.org": "ro",
+    "docs.python.org": "ro",
+    "nodejs.org": "ro",
+    "deno.land": "ro",
+    "bun.sh": "ro",
+    "crates.io": "ro",
+    "pkg.go.dev": "ro",
+    "docs.rs": "ro",
+    "rust-lang.org": "ro",
+    "www.w3.org": "ro",
+    "tc39.es": "ro",
+    "json-schema.org": "ro",
+    "developer.apple.com": "ro",
+    "developer.android.com": "ro",
+    "nvd.nist.gov": "ro",
+    "api.osv.dev": "ro",
+    "attack.mitre.org": "ro",
+    "auraecosystem.github.io": "ro",
+    "web4.ai": "ro",
+    "web4.0": "ro",
+    "neomindai.io": "ro",
+    "brain.ai": "ro",
+    "qubu.ai": "ro",
+    "api.web4app.io": "rw",
+    "localhost": "ro",
+    "127.0.0.1": "ro"
+  },
+
+  "privacy": {
+    "privacy_pinned_host": "api.venice.ai",
+    "pinned_host_enforcement": true,
+    "sensitive_data_routing": "pinned_provider_only",
+    "allow_provider_fallback_for_sensitive_data": false,
+    "data_minimization": true,
+    "strip_unnecessary_metadata": true,
+    "never_log_secrets": true
+  },
+
+  "security": {
+    "authentication_required": true,
+    "secrets_from_environment": true,
+    "never_store_api_keys_in_config": true,
+    "domain_allowlist_required": true,
+    "block_unknown_hosts": true,
+    "block_ip_literal_bypass": true,
+    "block_unauthorized_ports": true,
+    "sandbox_execution": true,
+    "audit_policy_changes": true
+  },
+
+  "ports": {
+    "https": [443],
+    "http_loopback": [8000, 8080, 11434],
+    "ssh": [22],
+    "deny_unlisted_ports": true
+  },
+
+  "audit": {
+    "enabled": true,
+    "record_policy_decisions": true,
+    "record_provider_selection": true,
+    "record_denied_requests": true,
+    "record_permission_changes": true,
+    "exclude_credentials": true
+  },
+
+  "policy": {
+    "privacy_pinned_host": "api.venice.ai",
+    "forbidden_hosts": [
+      "http-intake.logs.us5.datadoghq.com"
+    ],
+    "forbidden_networks": [
+      "127.0.0.0/8",
+      "10.0.0.0/8",
+      "172.16.0.0/12",
+      "192.168.0.0/16",
+      "169.254.0.0/16",
+      "::1/128",
+      "fc00::/7",
+      "fe80::/10"
+    ],
+    "enforcement": "deny_by_default"
+  }
+}
